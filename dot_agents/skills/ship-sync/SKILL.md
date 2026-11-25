@@ -1,6 +1,6 @@
 ---
 name: ship-sync
-description: 同步本地改动并推送。默认手动：先 stash、pull、pop，再对叠加后的最终改动做 code-review 硬门禁，通过后确认包，用户确认再 commit/push。参数 auto：自动审核，按需 neat-freak，修阻塞项，最多 5 轮直至通过后直接 commit 并 push。
+description: 同步本地改动并推送。默认手动：先 stash、pull、pop，再对叠加后的最终改动做 code-review 硬门禁，通过后确认包，用户确认再 commit/push。参数 auto：自动审核，按需 neat-freak，修阻塞项，默认最多 3 轮；再加 force 则最多 5 轮，通过后直接 commit 并 push。
 disable-model-invocation: true
 ---
 
@@ -10,23 +10,25 @@ disable-model-invocation: true
 
 ## 模式选择
 
-在动手前判定模式（整次调用只选一次）：
+在动手前判定模式与门禁轮次上限（整次调用只选一次）：
 
-| 调用 | 模式 |
-| --- | --- |
-| `/ship-sync`（无参） | **manual**（默认） |
-| `/ship-sync auto` / `/ship-sync --auto` | **auto** |
+| 调用 | 模式 | `maxRounds` |
+| --- | --- | --- |
+| `/ship-sync`（无参） | **manual**（默认） | （无闭环） |
+| `/ship-sync auto` / `/ship-sync --auto` | **auto** | **3**（默认） |
+| `/ship-sync auto force` / `/ship-sync --auto --force` / `/ship-sync auto --force` | **auto** | **5** |
 
 - **manual**：阶段 A 只准备并停住；阶段 B 仅在用户确认后才 commit + push。
-- **auto**：自动门禁与修复闭环（最多 5 轮）；门禁通过且无待决冲突后，**直接**走阶段 B（视为用户已确认），不再等「确认」回复。
+- **auto**：自动门禁与修复闭环（默认最多 **3** 轮；调用含 `force` / `--force` 时最多 **5** 轮）；门禁通过且无待决冲突后，**直接**走阶段 B（视为用户已确认），不再等「确认」回复。
+- **ship-sync 的 `force`**：只放大 auto 门禁轮次上限；**不等于**授权 `git push --force` / `reset --hard`。
 
 ## 硬约束
 
 - 不改 git config；不用 `-i`；不用 `--no-verify`（除非用户明确要求）。
 - 不提交疑似密钥文件（`.env`、`credentials.json` 等）；若用户点名要提交，先警告。
 - **拟提交 = 工作区全部本地改动**（见下节）：不是「本次功能范围内的文件」、不是「与主题相关的子集」；除非用户另有说明，一次 ship-sync 提交工作区里能看见的全部合法改动。
-- **manual**：阶段 A 结束前不 `commit`、不 `push`、不 `--force`；最终评审未通过则硬停，不进入确认包后的提交阶段。
-- **auto**：允许在闭环内改代码/文档以消除阻塞；**通过门禁且无待决冲突之前**仍不 `commit`/`push`；通过后直接阶段 B。`--force` / `reset --hard` 仍禁止（除非用户本轮明确要求）。
+- **manual**：阶段 A 结束前不 `commit`、不 `push`、不 `git push --force`；最终评审未通过则硬停，不进入确认包后的提交阶段。
+- **auto**：允许在闭环内改代码/文档以消除阻塞；**通过门禁且无待决冲突之前**仍不 `commit`/`push`；通过后直接阶段 B。`git push --force` / `reset --hard` 仍禁止（除非用户本轮明确要求）。
 - 用户明确「忽略门禁继续」时，两种模式均可跳过未通过的门；须在摘要/确认包中标注已忽略及原因。
 
 ## 拟提交集合（全部本地文件，非「范围内」）
@@ -167,7 +169,7 @@ git stash pop
 - 排除项（仅密钥/产物/用户已点名；说明原因；无则写「无」）
 
 ### 拟 commit 信息
-类型（模块）：内容
+类型(模块): 内容
 
 ### 拟执行
 - [ ] 按你的冲突决定完成合并
@@ -197,37 +199,42 @@ git stash pop
 
 ## Auto 模式
 
-触发：`/ship-sync auto` 或 `/ship-sync --auto`。调用即视为授权：门禁通过后直接 commit + push（等价于确认包已确认），无需再问「确认」。
+触发：`/ship-sync auto` / `/ship-sync --auto`（可选再加 `force` / `--force`）。调用即视为授权：门禁通过后直接 commit + push（等价于确认包已确认），无需再问「确认」。
+
+动手前定死本轮上限：
+
+- **默认** `maxRounds = 3`
+- 调用含 **`force` / `--force`**（ship-sync 参数）→ `maxRounds = 5`
 
 共用上文「拟提交集合」「Commit 文案」「失败与回滚」；stash / pull / pop / 冲突规则与 A2–A5 相同。
 
-### 总流程（最多 5 轮）
+### 总流程（最多 `maxRounds` 轮）
 
 ```text
 摸清现状 → A2–A5（stash/pull/pop/冲突）
-        → [轮次 1..5: 门禁 → 按需 neat-freak → 修阻塞项 → 再门禁]
+        → [轮次 1..maxRounds: 门禁 → 按需 neat-freak → 修阻塞项 → 再门禁]
         → 无待决冲突则直接阶段 B（commit + push）
 ```
 
 **一轮** = 一次完整 code-review 门禁 +（若触发）neat-freak + 对**必要阻塞项**的修复 + 复审准备。  
-`round` 从 1 计到 5；第 5 轮复审仍未通过则**硬停**，不 commit/push。
+`round` 从 1 计到 `maxRounds`；第 `maxRounds` 轮复审仍未通过则**硬停**，不 commit/push。
 
 ### Auto-1. 摸清现状与同步
 
-同 A1（含轻量预检），额外记录：`mode=auto`、`round=0`（尚未开审）。预检通过后执行 A2→A3→A4→A5。
+同 A1（含轻量预检），额外记录：`mode=auto`、`maxRounds`（3 或 5）、`round=0`（尚未开审）。预检通过后执行 A2→A3→A4→A5。
 
 - 语义明确的冲突：直接解完并 `git add`。
 - **不确定冲突**：硬停，列出路径与双方差异；**不**自动 commit/push。
 
 ### Auto-2. 门禁闭环（代码已叠加远端之后，commit 之前）
 
-对每一轮 `round = 1..5`：
+对每一轮 `round = 1..maxRounds`：
 
 1. **code-review**（同 A6 规则与基线；始终执行）。
 2. **判定**：
    - **通过** → 记下门禁摘要，跳出闭环，进入 Auto-3。
-   - **未通过** 且 `round == 5` → 硬停：输出各轮摘要与仍未消除的阻塞项；停止，不 commit/push。
-   - **未通过** 且 `round < 5` → 进入本轮修复（下两步），然后 `round += 1` 复审。
+   - **未通过** 且 `round == maxRounds` → 硬停：输出各轮摘要与仍未消除的阻塞项；停止，不 commit/push。
+   - **未通过** 且 `round < maxRounds` → 进入本轮修复（下两步），然后 `round += 1` 复审。
 
 #### 何时跑 neat-freak
 
@@ -254,7 +261,7 @@ git stash pop
 
 本轮有实际写盘后，必须带着**更新后的全量工作区**再跑 code-review（计入下一 `round`）。
 
-完成标准：门禁通过且 `round ≤ 5`；或第 5 轮仍失败并已硬停。
+完成标准：门禁通过且 `round ≤ maxRounds`；或第 `maxRounds` 轮仍失败并已硬停。
 
 ### Auto-3. 直接阶段 B
 
@@ -269,8 +276,8 @@ git stash pop
 
 ```markdown
 ## Auto 完成摘要
-- 模式：auto
-- 轮次：N / 5（neat-freak：做过 / 跳过）
+- 模式：auto（force：是 / 否）
+- 轮次：N / maxRounds（neat-freak：做过 / 跳过）
 - 门禁：通过
 - commit：
 - push：
@@ -284,7 +291,7 @@ git stash pop
 | 条件 | 动作 |
 | --- | --- |
 | 预检发现未决 merge/rebase 冲突 | 停止；先让用户处理完再调用 |
-| 5 轮后门禁仍未通过 | 输出待改项；停止 |
+| `maxRounds` 轮后门禁仍未通过 | 输出待改项；停止 |
 | 疑似密钥无法安全排除且阻塞提交 | 停止并警告 |
 | neat-freak/修复出现需用户裁决的待决且仍阻塞 | 停止 |
 | 不确定 merge 冲突 | 保留标记；停止 |
@@ -294,15 +301,15 @@ git stash pop
 
 ## Commit 文案（全局默认）
 
-格式：`类型（模块）：内容`
+格式：`类型(模块): 内容`（半角括号与冒号，冒号后一个空格；与全局 Cursor/Codex/Claude 规则一致）
 
-- **类型**：`feature` | `fix` | `refactor` | `docs` | `test` | `chore`
-- **模块**：短英文标识（如 `frontend`、`backend`、`deploy`）
-- **内容**：中文，说明为什么改 / 改动要点
+- **类型**：`feat` | `fix` | `refactor` | `docs` | `test` | `chore`（勿用 `feature`）
+- **模块**：短英文标识（如 `frontend`、`backend`、`deploy`、`infra`、`docs`、`repo`）
+- **内容**：单句中文，说明本次变更效果
 
-示例：`feature（frontend）：增加任务列表筛选`
+示例：`feat(frontend): 增加任务列表筛选`
 
-项目若另有强制 commit 规范（如 `feat(module): …`），以**当前仓库规则**为准，本全局默认仅在无项目规范时使用。
+仓库 `AGENTS.md` / `CONTRIBUTING.md` 若另有强制规范，以**当前仓库**为准；否则一律用本全局默认（含无规范的仓库，如仅写「中文 commit」的仓）。
 
 依据叠加远端后的最终 `git diff` 起草 1 条信息；manual 放入确认包供用户改；auto 直接用于 commit（用户若在调用时写了文案则优先用用户文案）。
 
@@ -315,16 +322,16 @@ git stash pop
 | merge 无法自动解决 | 保留冲突；manual 写入确认包；auto 硬停 |
 | stash pop 冲突 | 不 drop stash（若仍存在）；列出冲突文件 |
 | 门禁未通过（manual） | 硬停；不进入确认包后的提交阶段、不 commit/push；保留当前工作区，若 stash 仍存在则说明如何 `stash pop` |
-| 门禁未通过（auto，未满 5 轮） | 按需 neat-freak + 修阻塞项后复审 |
-| 门禁未通过（auto，第 5 轮） | 硬停；不 commit/push |
-| push 被拒绝 | 不 force；说明需再 pull 或用户决策 |
+| 门禁未通过（auto，未满 `maxRounds`） | 按需 neat-freak + 修阻塞项后复审 |
+| 门禁未通过（auto，第 `maxRounds` 轮） | 硬停；不 commit/push |
+| push 被拒绝 | 不 `git push --force`；说明需再 pull 或用户决策 |
 | 用户放弃 | 不 commit/push；说明如何 `stash pop` / `merge --abort`（仅在 merge 未完成且安全时） |
 
 ## 禁止
 
 - manual：阶段 A 偷偷 commit/push；无确认就 push
-- auto：门禁未通过或存在待决不确定冲突时 commit/push；超过 5 轮仍强行提交
-- `push --force` / `reset --hard`（除非用户在本轮明确要求）
+- auto：门禁未通过或存在待决不确定冲突时 commit/push；超过 `maxRounds` 轮仍强行提交
+- `git push --force` / `reset --hard`（除非用户在本轮明确要求；ship-sync 参数 `force` 不授权此类操作）
 - 把确认包拆成多次零散提问（冲突不确定项与门禁项可列在包内，一次性问清）
 - 在最终改动叠加远端之前做完整 code-review 并将其当作通过门禁（完整门禁必须在 pull/pop/冲突处理之后）
 - **按「功能范围 / 主题相关」筛选拟提交文件**（未获用户「只提交…」指令时，必须全量本地改动）

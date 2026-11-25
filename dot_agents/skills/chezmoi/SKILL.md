@@ -1,6 +1,6 @@
 ---
 name: chezmoi
-description: 管理本机全局配置（dotfiles）的唯一入口。任何要新增/修改/删除「全局配置」的动作都必须走本 skill：全局配置文件、全局规则（~/.claude/CLAUDE.md）、agent 全局目录（~/.agents/**、~/.claude、~/.codex、~/.cursor）、shell/npm/git 全局配置，真身都在 chezmoi 源目录。MUST trigger when the user says "/chezmoi", "改全局配置", "全局设置", "加到 dotfiles", "chezmoi", "同步 dotfiles", "这台机器的配置", "全局 skill 配置", or when you are about to edit any file under the user's home that chezmoi already manages. Also trigger before running `chezmoi apply`. 手动调用：/chezmoi；自动调用：模型在改全局配置前自行加载。
+description: 管理本机全局配置（dotfiles）的唯一入口。任何要新增/修改/删除「全局配置」的动作都必须走本 skill：全局配置文件、agent 全局规则（~/.codex/AGENTS.md）、Cursor 全局规则（~/.cursor/rules/）、Claude 专用规则（~/.claude/CLAUDE.md）、agent 全局目录（~/.agents/**、~/.claude、~/.codex、~/.cursor）、shell/npm/git 全局配置，真身都在 chezmoi 源目录。MUST trigger when the user says "/chezmoi", "改全局配置", "全局设置", "加到 dotfiles", "chezmoi", "同步 dotfiles", "这台机器的配置", "全局 skill 配置", or when you are about to edit any file under the user's home that chezmoi already manages. Also trigger before running `chezmoi apply`. 手动调用：/chezmoi；自动调用：模型在改全局配置前自行加载。
 ---
 
 # chezmoi — 全局配置的唯一入口
@@ -24,7 +24,9 @@ chezmoi managed          # 当前被管理的全部文件
 | 源目录（`~/.local/share/chezmoi/`） | 部署到 | 说明 |
 |---|---|---|
 | `dot_agents/` | `~/.agents/` | skill 真身与脚本（见 2） |
-| `dot_claude/CLAUDE.md` | `~/.claude/CLAUDE.md` | **全局规则**：代理用法、失败处理 |
+| `dot_codex/AGENTS.md` | `~/.codex/AGENTS.md` | Codex 全局规则（如 TypeSafe 门禁） |
+| `dot_cursor/rules/` | `~/.cursor/rules/` | Cursor 全局规则（`.mdc`，如 TypeSafe 门禁） |
+| `dot_claude/CLAUDE.md` | `~/.claude/CLAUDE.md` | Claude 专用：代理用法、失败处理 |
 | `dot_gitconfig` | `~/.gitconfig` | git 全局配置 |
 | `dot_npmrc` | `~/.npmrc` | npm 全局配置 |
 | `dot_config/git/ignore` | `~/.config/git/ignore` | git 全局 gitignore |
@@ -61,8 +63,9 @@ node ~/.agents/link-all.js                           # 单独对齐三端软链�
    - 新增文件同样用 `chezmoi add <路径>`（会按规则生成 `dot_*` 名）。
 3. **干跑**：`chezmoi apply -n -v` 看会写哪些文件。
 4. **落地**：`chezmoi apply`（会覆盖 `~` 下对应副本，并触发 run_ 脚本）。
-5. **提交**：`chezmoi cd` → `git add -A && git commit -m "..." && git push`
+5. **提交并推送（默认）**：`chezmoi cd` → `git add -A && git commit -m "..." && git push`
    （远程 `git@github.com:wyouth/chezmoi.git`，SSH，已验证可用）。
+   **提交后默认 `git push`，不要等用户再说「推一下」**；仅当用户明确说不要推、或 push 失败时才停下来说明。
 
 ## 4. 边界与危险动作
 
