@@ -2,8 +2,12 @@
 # Source from ~/.bashrc / ~/.zshrc. Those rc files call proxy_on by default;
 # this file itself only defines helpers.
 #
-#   proxy_on              # http/https + socks5 → 127.0.0.1:7890
-#   proxy_on 7890         # same host, override port (http & socks)
+# Backed by local v2rayA (Docker, /home/ticp/docker/v2raya): rule/PAC ports —
+#   HTTP 7890 (httpWithPac), SOCKS5 7891 (socks5WithPac). Global (no rule):
+#   HTTP 10809, SOCKS 20170. Panel: http://127.0.0.1:2017
+#
+#   proxy_on              # rule ports: http 7890 + socks5 7891
+#   proxy_on 7890         # override both to the same port (Clash mixed style)
 #   proxy_on 127.0.0.1:7890
 #   proxy_off
 #   proxy_status
@@ -11,7 +15,7 @@
 
 : "${PROXY_HOST:=127.0.0.1}"
 : "${PROXY_HTTP_PORT:=7890}"
-: "${PROXY_SOCKS_PORT:=7890}"
+: "${PROXY_SOCKS_PORT:=7891}"
 
 _proxy_parse_endpoint() {
   # Sets _proxy_host _proxy_http_port _proxy_socks_port from optional $1.

@@ -5,7 +5,7 @@ alwaysApply: true
 
 # 网络代理
 
-默认代理：`127.0.0.1:7890`（HTTP/HTTPS + SOCKS5，本机 Clash 混合端口）。Helper：`~/.config/shell/proxy.sh`（`proxy_on` / `proxy_off` / `proxy_status`）。
+默认代理：本机 v2rayA 规则口 `127.0.0.1:7890`（HTTP）+ `127.0.0.1:7891`（SOCKS5）。Helper：`~/.config/shell/proxy.sh`（`proxy_on` / `proxy_off` / `proxy_status`）。面板 `http://127.0.0.1:2017`。
 
 ## 何时启用
 
@@ -19,7 +19,7 @@ Shell 访问外网失败时（超时、连接重置、TLS 失败、区域封锁�
 单条命令也可不持久开启，直接带环境变量重试：
 
 ```bash
-http_proxy=http://127.0.0.1:7890 https_proxy=http://127.0.0.1:7890 ALL_PROXY=socks5://127.0.0.1:7890 <原命令>
+http_proxy=http://127.0.0.1:7890 https_proxy=http://127.0.0.1:7890 ALL_PROXY=socks5://127.0.0.1:7891 <原命令>
 ```
 
 ## 边界

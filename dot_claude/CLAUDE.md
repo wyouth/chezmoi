@@ -2,7 +2,7 @@
 
 ## 代理设置
 
-默认代理地址：`http://127.0.0.1:7890`（HTTP/HTTPS），SOCKS5 同端口 `socks5://127.0.0.1:7890`（本机 Clash 混合端口）。
+默认代理地址：本机 v2rayA 规则口 `http://127.0.0.1:7890`（HTTP/HTTPS），SOCKS5 `socks5://127.0.0.1:7891`。面板 `http://127.0.0.1:2017`。
 
 ### WSL / bash / zsh
 
@@ -30,7 +30,7 @@ proxy_status
 单条命令也可临时带环境变量（不依赖已执行过的 `proxy_on`）：
 
 ```bash
-http_proxy=http://127.0.0.1:7890 https_proxy=http://127.0.0.1:7890 ALL_PROXY=socks5://127.0.0.1:7890 <原命令>
+http_proxy=http://127.0.0.1:7890 https_proxy=http://127.0.0.1:7890 ALL_PROXY=socks5://127.0.0.1:7891 <原命令>
 ```
 
 ### 不要指望 shell 代理覆盖的场景

@@ -2,7 +2,7 @@
 
 ## 网络代理
 
-默认代理：`127.0.0.1:7890`。Helper：`~/.config/shell/proxy.sh`。
+默认代理：v2rayA 规则口 HTTP `127.0.0.1:7890`、SOCKS5 `127.0.0.1:7891`。Helper：`~/.config/shell/proxy.sh`。面板 `http://127.0.0.1:2017`。
 
 外网失败（超时、连接重置、TLS 失败、区域封锁如 HTTP 451、GitHub/npm/`uv`/TypeSafe 不可达）：**先 `proxy_on`，再重试一次**，不要先问用户。
 
