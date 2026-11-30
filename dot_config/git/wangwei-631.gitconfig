@@ -1,0 +1,5 @@
+[user]
+	name = wangwei
+	email = wyouth@outlook.com
+[core]
+	sshCommand = ssh -i /home/ticp/.ssh/id_ed25519_wangwei -o IdentitiesOnly=yes

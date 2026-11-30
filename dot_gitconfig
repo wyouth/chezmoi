@@ -1,3 +1,7 @@
 [user]
 	name = wangwei
 	email = wyouth
+
+# /home/ticp/develop/ 下所有仓库：wangwei 身份 + SSH 钥
+[includeIf "gitdir:/home/ticp/develop/"]
+	path = ~/.config/git/wangwei-631.gitconfig
