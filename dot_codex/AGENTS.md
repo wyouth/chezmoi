@@ -4,10 +4,12 @@
 
 默认代理：v2rayA 规则口 HTTP `127.0.0.1:7890`、SOCKS5 `127.0.0.1:7891`。Helper：`~/.config/shell/proxy.sh`。面板 `http://127.0.0.1:2017`。
 
-外网失败（超时、连接重置、TLS 失败、区域封锁如 HTTP 451、GitHub/npm/`uv`/TypeSafe 不可达）：**先 `proxy_on`，再重试一次**，不要先问用户。
+外网失败（超时、连接重置、TLS 失败、区域封锁如 HTTP 451、GitHub/npm/`uv`/TypeSafe 不可达）：**主动 `proxy_on`，再重试一次**，不要先问用户；该次调用结束后 **立刻 `proxy_off`**。
 
 ```bash
 . "$HOME/.config/shell/proxy.sh" && proxy_on >/dev/null
+# 重跑原命令
+proxy_off >/dev/null
 ```
 
 工具校验失败、权限错误、真实 404/403 不要靠换代理硬扛。WebFetch/WebSearch 主进程不走 shell 代理。
@@ -16,16 +18,18 @@
 
 动手执行任务前：加载 `typesafe-ai`，用 Jev 判断当前方案是否可执行。
 
-调用 Jev 前先加载本地密钥，并 **先 `proxy_on`**（Agent 非交互 shell 不一定读 bashrc，TypeSafe API 需走代理）：
+调用 Jev 必须 **主动** 开代理（Agent 非交互 shell 不一定读 bashrc），用完 **立刻** `proxy_off`：
 
 ```bash
 [ -f "$HOME/.config/shell/secrets.sh" ] && . "$HOME/.config/shell/secrets.sh"
 . "$HOME/.config/shell/proxy.sh" && proxy_on >/dev/null
+# …调用 Jev…
+proxy_off >/dev/null
 ```
 
 - **通过** → 再执行。
 - **未通过** → 先改方案，复判通过后再动手；不得带着未通过的方案执行。
-- **Jev 调用失败** → 确认已 `proxy_on` 后重试一次；仍不可用则简短说明后自行推进，不得声称已通过。
+- **Jev 调用失败** → 确认已 `proxy_on` 后重试一次；仍不可用则简短说明后自行推进，不得声称已通过。无论成败，该次调用结束后都要 `proxy_off`。
 
 ## 默认路径
 

@@ -18,19 +18,31 @@ proxy_status
 
 `proxy_on` 只影响**当前 shell 进程**及其子进程。
 
-### Agent：外网失败 → 自动 `proxy_on` 再试一次
+### Agent：外网失败 → 主动 `proxy_on`，用完 `proxy_off`
 
-访问外网（GitHub、npm、`uv sync`、TypeSafe API 等）失败时（超时、连接重置、TLS 失败、区域封锁如 HTTP 451）：**不要先问用户**，在同一 shell 里开启代理后重试**一次**：
+访问外网（GitHub、npm、`uv sync`、TypeSafe API 等）失败时（超时、连接重置、TLS 失败、区域封锁如 HTTP 451）：**不要先问用户**，在同一 shell 里 **主动** 开代理后重试**一次**，该次调用结束后 **立刻 `proxy_off`**：
 
 ```bash
 . "$HOME/.config/shell/proxy.sh" && proxy_on >/dev/null
 # 然后重跑原命令
+proxy_off >/dev/null
 ```
 
-单条命令也可临时带环境变量（不依赖已执行过的 `proxy_on`）：
+单条命令也可临时带环境变量（无需事后 `proxy_off`）：
 
 ```bash
 http_proxy=http://127.0.0.1:7890 https_proxy=http://127.0.0.1:7890 ALL_PROXY=socks5://127.0.0.1:7891 <原命令>
+```
+
+### TypeSafe / Jev
+
+调用 Jev 前 **主动** `proxy_on`，用完 **立刻** `proxy_off`（与 `~/.codex/AGENTS.md` TypeSafe 门禁一致）：
+
+```bash
+[ -f "$HOME/.config/shell/secrets.sh" ] && . "$HOME/.config/shell/secrets.sh"
+. "$HOME/.config/shell/proxy.sh" && proxy_on >/dev/null
+# …调用 Jev…
+proxy_off >/dev/null
 ```
 
 ### 不要指望 shell 代理覆盖的场景
