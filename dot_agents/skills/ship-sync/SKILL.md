@@ -2,8 +2,9 @@
 name: ship-sync
 description: >-
   同步本地改动并推送（/ship-sync、分类型提交、确认后 push）。
-  先按对话意图与类型拆分本地 commit，再 pull（优先 rebase），
-  再跑双门禁（code-review 硬门禁 + neat-freak 条件硬门禁）。
+  有会话上下文时 commit 文案必须参考用户问题/任务并写清目的；
+  再按类型拆分本地 commit → pull（优先 rebase）→ 双门禁
+  （code-review 硬门禁 + neat-freak 条件硬门禁）。
   默认 manual：确认包后用户确认再 push；auto：修阻塞复审后直接 push；force 仅放大门禁轮次。
 disable-model-invocation: true
 ---
@@ -56,18 +57,22 @@ disable-model-invocation: true
 
 写每条 commit 前按序取意图，再套格式：
 
-1. **本轮对话**：用户明确目标、验收、点名模块 → 内容句优先复述该效果。
+1. **本轮对话（优先）**：从用户向 agent 提出的**问题、任务、验收点**提取目的；内容句须简短写清「要解决什么 / 为何改」（问题或效果），不得只写文件层动作。
 2. **同会话已确认约定**：本轮未说清时用同会话方案/约束（勿跨无关旧会话臆测）。
-3. **diff / 路径**：对话无信号时才纯从变更推断。
+3. **diff / 路径**：仅当对话与同会话约定都无可用信号时，才纯从变更推断。
 
-约束：
+硬约束：
 
+- **有会话上下文时必须参考上下文**：会话里已有可识别的用户问题/任务/目标，却写成纯 diff 推断（如「更新 xx」「调整逻辑」而无目的）→ **文案不合格**；落 commit 前必须改写；manual 确认包不得过、auto 不得 push。
 - 一条 commit ↔ 对话里一个可独立描述的意图；一次提多件事 → 拆多条。
-- 内容写变更效果（单句中文），不写文件清单、不堆过程词。
+- 内容写变更效果或所解问题（单句中文），不写文件清单、不堆过程词。
 - 对话与 diff 冲突：以 diff 事实为准，确认包注明「文案按对话、范围按 diff」或请用户裁断。
-- manual：确认包每条 commit 旁附 `依据：对话 | 会话约定 | 仅 diff`。
+- manual：确认包每条 commit 旁附 `依据：对话 | 会话约定 | 仅 diff`；依据为「对话」时再附半句目的摘要（来自用户问题/任务）。
 
-示例：`feat(frontend): 增加任务列表筛选`
+示例：
+
+- 对话：任务列表筛不出来 → `feat(frontend): 增加任务列表筛选`
+- 对话：项目规则默认值错了 → `fix(backend): 修正项目规则默认值错误`
 
 ## 类型拆分规则
 
@@ -93,7 +98,7 @@ disable-model-invocation: true
 
 ### A2. 按类型本地 commit
 
-有未提交改动时：按拆分规则 + 文案来源拟定 N 条 → 逐条 add/commit（**尚未 push**）→ 工作区仅剩排除项。无改动则跳过并注明。
+有未提交改动时：按拆分规则 + 文案来源拟定 N 条（有对话意图则每条文案必须带目的）→ 逐条 add/commit（**尚未 push**）→ 工作区仅剩排除项。无改动则跳过并注明。
 
 默认不用 stash；仅用户点名才降级 stash。
 
@@ -165,7 +170,7 @@ git pull --rebase --autostash
 - `path`：要点（无则「无」）
 
 ### 将推送的 commit 列表
-- `hash` 类型(模块): 内容 （依据：对话 | 会话约定 | 仅 diff）
+- `hash` 类型(模块): 内容 （依据：对话 | 会话约定 | 仅 diff；对话则附目的摘要）
 - 拟追加修复草案（若有）：…
 
 ### 排除项
@@ -227,4 +232,4 @@ A1 → A2 → A3–A4
 | push 被拒 | 不 `--force`；说明再 pull 或等用户 |
 | 用户放弃 | 不 push；列出已有本地 hashes（不代 reset） |
 
-禁止：manual 无确认就 push；auto 未过门禁或待决冲突仍 push；类型混提/空 commit；默默丢未排除文件；pull 前冒充门禁通过；漏 add 计划内路径；auto 擅自破坏性 neat-freak 清场；默认改回「stash + 大杂烩 commit」。
+禁止：manual 无确认就 push；auto 未过门禁或待决冲突仍 push；类型混提/空 commit；有对话意图却提交纯 diff 文案；默默丢未排除文件；pull 前冒充门禁通过；漏 add 计划内路径；auto 擅自破坏性 neat-freak 清场；默认改回「stash + 大杂烩 commit」。
