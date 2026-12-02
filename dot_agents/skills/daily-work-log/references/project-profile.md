@@ -33,7 +33,15 @@
 - 仓库：`/home/ticp/develop/631/resona_ai_core`
 - 已知本人作者标识：`wangwei`、`wyouth`、`wyouth@outlook.com`
 
-按北京时间当天范围只读查询提交。作者标识不明确、共同作者归属不清或提交与当天工作无关时，不归入本人日报。Git 不执行提交、推送或工作树修改。
+### 取证顺序（必须）
+
+对每个仓库先同步远端，再查提交：
+
+1. `git fetch --all --prune`（失败则开代理重试一次；仍失败记入缺失说明，用现有本地历史继续）。
+2. 当前分支若跟踪远端：优先 `git pull --ff-only`；无法快进时不要 rebase/merge 强行合入，记入待核实并用 fetch 后的远端引用补查本人提交。
+3. 再按 Asia/Shanghai 目标日范围查询本人提交（必要时只读看 diff）。
+
+作者标识不明确、共同作者归属不清或提交与当天工作无关时，不归入本人日报。除上述 fetch/ff-only pull 外，不执行 commit、push、reset、强制改写或其它工作树修改。
 
 ## 当前项目口径
 

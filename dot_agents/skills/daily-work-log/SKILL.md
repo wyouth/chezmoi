@@ -14,7 +14,7 @@ description: >-
 ## 工作流
 
 1. 读 [references/project-profile.md](references/project-profile.md)，按 Asia/Shanghai 定目标日；读取 Notion 当前结构；按 [references/feishu.md](references/feishu.md) 尝试拉取飞书侧事实（未配置则跳过并注明）。
-2. 汇总目标日：Notion 原始记录、飞书事实、聊天事实、本人 Git（Git 仅补充证据，只读）。
+2. 汇总目标日：Notion 原始记录、飞书事实、聊天事实、本人 Git。Git 取证前先按 [project-profile.md](references/project-profile.md) 对各仓库 `fetch` + `pull --ff-only`，再查当天提交（仅补充证据）。
 3. 读最近 5 个工作日日报；涉及版本/推进中/承诺节点时，追到最近一次明确状态后停止。
 4. 按 **§1 模板** + **§2 制成规则** 起草；按 **§3 引导方向** 补齐表达（无依据则跳过对应指标）。
 5. 用 **§4 二次验证** 全文复核 → 列出问题项 → 改到无硬伤（或标入待核实）。
