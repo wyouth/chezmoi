@@ -20,7 +20,7 @@
 
 ## 幂等与结果
 
-- 状态文件：`D:/Developer/daily-work-log/state/YYYY-MM-DD.json`
+- 状态文件：`~/.local/state/daily-work-log/YYYY-MM-DD.json`
 - 记录日期、完整稿件版本、确认时间、发送状态、返回消息标识及 Hermes 回应。
 - 状态区分：`pending_confirmation`、`confirmed`、`sent`、`accepted`、`send_unknown`、`failed`。
 - 当前版本已有 `sent` 或 `accepted` 时不重复发送；内容变化且已发送时，由用户决定补充或更正。

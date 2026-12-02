@@ -14,10 +14,23 @@
 
 每次先读取当前结构并复用现有字段。使用“日期”筛选目标日并遍历分页，不以创建或修改时间代替工作日期。
 
+## 飞书
+
+取数说明见 [feishu.md](feishu.md)。鉴权从安全配置读取，不写进本文件。
+
+- 启用的来源：`（空 — 待用户指定 bitable/doc/calendar/im/todo）`
+- bitable：`app_token=` / `table_id=` / 筛选字段约定：待定
+- doc：`document_id=` 或知识库节点：待定
+- calendar：日历 ID：待定
+- im：`chat_id=` 列表：待定（外发群不等同于取数会话，除非用户写明）
+- todo：是否启用：否
+
+启用任一来源后，把对应 ID 与筛选约定写在上列，并将「启用的来源」改成实际键列表。
+
 ## Git 补充证据
 
-- WSL 仓库：`/home/wyouth/developer/projects/631/project`
-- WSL 仓库：`/home/wyouth/developer/projects/631/resona_ai_core`
+- 仓库：`/home/ticp/develop/631/project`
+- 仓库：`/home/ticp/develop/631/resona_ai_core`
 - 已知本人作者标识：`wangwei`、`wyouth`、`wyouth@outlook.com`
 
 按北京时间当天范围只读查询提交。作者标识不明确、共同作者归属不清或提交与当天工作无关时，不归入本人日报。Git 不执行提交、推送或工作树修改。
@@ -29,4 +42,3 @@
 - 1023、1028 等是版本或交付范围，不代表工具整体进度。分别记录项目整体、各版本和各环境的状态。
 
 以后出现其他项目时，按事实使用对应项目名，不沿用当前项目名称。
-
