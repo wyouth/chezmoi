@@ -34,4 +34,4 @@
 
 - 飞书内容是**证据输入**，不是日报正文模板来源。
 - 不把群聊闲聊、他人发言、无结论的「收到/好的」写成成果。
-- 外发 Hermes 仍走 [external-submit.md](external-submit.md)，与本取数配置分离。
+- 外发走本机 Hermes（[external-submit.md](external-submit.md)），**不经飞书**；本文件只负责取数。
